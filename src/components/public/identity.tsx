@@ -83,8 +83,13 @@ export function Header({ sections, home = false }: { sections: SiteSections; hom
   );
 }
 
+// Portrait set in code (Dec 2026) while the CMS photo cannot be changed; it
+// overrides hero.profileMediaId until the CMS controls the photo again.
+export const portraitUrl = "/liju-pankaj-portrait-2026-12.jpg";
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function Portrait({ hero }: { hero: SiteSections["hero"] }) {
-  const cutout = hero.profileMediaId === 63;
+  const cutout = false;
   return (
     <div className="portrait">
       <svg viewBox="0 0 600 600" className="orbit" aria-hidden="true" fill="none">
@@ -113,10 +118,10 @@ export function Portrait({ hero }: { hero: SiteSections["hero"] }) {
       </svg>
       <div className={cutout ? "photo cutout" : "photo"}>
         <Image
-          src={hero.profileMediaId ? `/api/media/${hero.profileMediaId}` : hero.profileFallbackUrl}
+          src={portraitUrl}
           alt="Liju Pankaj"
-          width={1227}
-          height={1128}
+          width={1122}
+          height={1122}
           preload
           sizes="(max-width: 760px) 82vw, (max-width: 1440px) 39vw, 555px"
         />
