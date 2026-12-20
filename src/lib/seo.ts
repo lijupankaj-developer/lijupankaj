@@ -30,6 +30,7 @@ export function pageMetadata(title: string, description: string, path: string, i
 export const seoMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   ...pageMetadata(seoTitle, seoDescription, "/"),
+  verification: { google: "K3vfpjnMCykJ6aVvxA3GO3srz3Xra49_9NXiV0t1nsk" },
   applicationName: siteName,
   authors: [{ name: siteName, url: siteUrl }],
   creator: siteName,
