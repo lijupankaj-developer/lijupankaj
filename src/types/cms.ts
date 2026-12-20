@@ -42,6 +42,7 @@ export type InternalApp = {
 };
 
 export type SiteSections = {
+  profileVersion?: 2;
   visibility: { profile: boolean; experience: boolean; expertise: boolean; portfolio: boolean; capabilities: boolean; skills: boolean; innovation: boolean; education: boolean; contact: boolean };
   navigation: { items: NavigationItem[]; resumeLabel: string };
   hero: {

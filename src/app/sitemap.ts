@@ -2,14 +2,17 @@ import type { MetadataRoute } from "next";
 import { getPublishedSnapshot } from "@/lib/cms/snapshot";
 import { siteUrl } from "@/lib/seo";
 
-export const revalidate = 3600;
-
+export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const snapshot = await getPublishedSnapshot();
-  return [{
-    url: siteUrl,
-    lastModified: snapshot.publishedAt ? new Date(snapshot.publishedAt) : undefined,
-    changeFrequency: "weekly",
-    priority: 1,
-  }];
+  const { sections, projects } = await getPublishedSnapshot();
+  const pages: MetadataRoute.Sitemap = [{ url: siteUrl + "/" }];
+  if (sections.visibility.innovation) pages.push({ url: siteUrl + "/ai-workflows" });
+  if (sections.visibility.portfolio)
+    for (const p of projects) {
+      pages.push({
+        url: siteUrl + "/work/" + p.slug,
+        images: p.images.map((i) => siteUrl + "/api/media/" + i.media.id),
+      });
+    }
+  return pages;
 }

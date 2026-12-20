@@ -1,42 +1,44 @@
 import type { Metadata } from "next";
-import type { PublishedSnapshot } from "@/types/cms";
+import type { PublishedSnapshot, PublicProject } from "@/types/cms";
 
 export const siteUrl = "https://lijupankaj.com";
-export const seoTitle = "Liju Pankaj | IT & Creative Technology Leader | UAE";
-export const seoDescription = "Liju Pankaj is a UAE-based IT and creative technology professional specializing in enterprise software, ERP, AI automation, cloud infrastructure, digital transformation, and design.";
 export const siteName = "Liju Pankaj";
-export const knowsAbout = ["Information Technology", "Enterprise Software", "ERP Systems", "Software Architecture", "Artificial Intelligence", "Business Automation", "Digital Transformation", "Cloud Infrastructure", "Cybersecurity", "Web Development", "UI/UX Design", "Graphic Design", "Brand Identity", "Event & Exhibition Design"];
+export const seoTitle = "Liju Pankaj | Creative Technologist & AI Workflow Specialist, Dubai";
+export const seoDescription =
+  "Dubai-based senior graphic designer and creative technologist building AI tools, web apps and automation for design teams. Open to part-time and full-time roles.";
+const personId = siteUrl + "/#person";
+const shareImage = "/liju-pankaj-creative-technology.jpg";
 
+export function pageMetadata(title: string, description: string, path: string, image = shareImage): Metadata {
+  const full = path === "/" ? title : title + " | " + siteName;
+  return {
+    title: { absolute: full },
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: full,
+      description,
+      url: path,
+      siteName,
+      type: path === "/" ? "profile" : "website",
+      locale: "en_AE",
+      images: [{ url: image, alt: full, ...(image === shareImage ? { width: 1200, height: 630 } : {}) }],
+    },
+    twitter: { card: "summary_large_image", title: full, description, images: [image] },
+  };
+}
 export const seoMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  ...pageMetadata(seoTitle, seoDescription, "/"),
   applicationName: siteName,
-  title: { absolute: seoTitle, template: "%s | Liju Pankaj" },
-  description: seoDescription,
-  alternates: { canonical: "/" },
-  authors: [{ name: "Liju Pankaj", url: siteUrl }],
-  creator: "Liju Pankaj",
-  publisher: "Liju Pankaj",
-  category: "Technology and Creative Portfolio",
-  keywords: ["Liju Pankaj", "Liju Pankaj UAE", "IT professional", "enterprise software", "ERP", "AI automation", "digital transformation", "creative technology", "graphic design"],
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
+  publisher: siteName,
+  category: "Design and technology",
   icons: [
     { rel: "icon", url: "/favicon.svg", type: "image/svg+xml" },
     { rel: "icon", url: "/favicon.png", type: "image/png" },
   ],
-  openGraph: {
-    title: seoTitle,
-    description: seoDescription,
-    url: "/",
-    siteName,
-    type: "profile",
-    locale: "en_AE",
-    images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Liju Pankaj, IT & Creative Technology Leader, United Arab Emirates" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: seoTitle,
-    description: seoDescription,
-    images: ["/opengraph-image.jpg"],
-  },
   robots: {
     index: true,
     follow: true,
@@ -50,82 +52,102 @@ export const seoMetadata: Metadata = {
   },
 };
 
-export function buildStructuredData(snapshot: PublishedSnapshot) {
-  const { sections, projects } = snapshot;
-  const profileImage = sections.hero.profileMediaId
-    ? `${siteUrl}/api/media/${sections.hero.profileMediaId}`
-    : new URL(sections.hero.profileFallbackUrl, siteUrl).toString();
-  const personId = `${siteUrl}/#person`;
+export function projectData(project: PublicProject) {
+  const url = siteUrl + "/work/" + project.slug;
+  const cover = project.images.find((i) => i.isCover) ?? project.images[0];
+  return {
+    "@type": "CreativeWork",
+    "@id": url + "#project",
+    url,
+    name: project.name,
+    description: project.overview,
+    dateCreated: /^\d{4}$/.test(project.year) ? project.year : undefined,
+    genre: project.category?.name ?? "Design",
+    contributor: { "@type": "Person", "@id": personId, name: siteName, url: siteUrl },
+    image: cover ? siteUrl + "/api/media/" + cover.media.id : undefined,
+  };
+}
 
-  const portfolioItems = projects.map((project, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    item: {
-      "@type": "CreativeWork",
-      name: project.name,
-      description: project.overview,
-      dateCreated: project.year,
-      genre: project.category?.name ?? "Design",
-      creator: { "@id": personId },
-      image: project.images[0] ? `${siteUrl}/api/media/${project.images[0].media.id}` : undefined,
-    },
-  }));
-
+export function buildStructuredData({ sections: s, projects, publishedAt }: PublishedSnapshot) {
+  const { visibility: v, hero } = s;
+  const image = hero.profileMediaId
+    ? siteUrl + "/api/media/" + hero.profileMediaId
+    : new URL(hero.profileFallbackUrl, siteUrl).toString();
+  const skills = v.skills ? s.skills.groups.flatMap((g) => g.items) : [];
+  const topics = v.expertise ? s.expertise.groups.flatMap((g) => [g.title, ...g.items]) : [];
+  const work = v.portfolio
+    ? projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: projectData(p) }))
+    : [];
+  const role = [hero.positioning, hero.supportingText].filter(Boolean).join(" ");
+  const website = siteUrl + "/#website";
+  const parts = [
+    ...(work.length ? [{ "@id": siteUrl + "/#selected-work" }] : []),
+    ...(v.innovation
+      ? [{ "@type": "CollectionPage", url: siteUrl + "/ai-workflows", name: s.innovation.heading }]
+      : []),
+  ];
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": `${siteUrl}/#website`,
+        "@id": website,
         url: siteUrl,
         name: siteName,
-        alternateName: "Liju Pankaj - IT & Creative Technology Leader",
-        description: seoDescription,
         inLanguage: "en-AE",
+        publisher: { "@id": personId },
       },
       {
         "@type": "ProfilePage",
-        "@id": `${siteUrl}/#profile-page`,
+        "@id": siteUrl + "/#profile-page",
         url: siteUrl,
         name: seoTitle,
         description: seoDescription,
-        dateModified: snapshot.publishedAt ?? undefined,
-        isPartOf: { "@id": `${siteUrl}/#website` },
+        dateModified:
+          publishedAt && Date.parse(publishedAt) > Date.parse("2026-12-20") ? publishedAt : "2026-12-20",
+        isPartOf: { "@id": website },
         mainEntity: { "@id": personId },
-        primaryImageOfPage: { "@type": "ImageObject", contentUrl: profileImage },
-        hasPart: { "@id": `${siteUrl}/#selected-work` },
+        primaryImageOfPage: { "@type": "ImageObject", contentUrl: image },
+        hasPart: parts,
       },
       {
         "@type": "Person",
         "@id": personId,
-        name: "Liju Pankaj",
+        name: siteName,
+        givenName: "Liju",
+        familyName: "Pankaj",
         url: siteUrl,
-        image: profileImage,
-        jobTitle: "IT & Creative Technology Professional",
-        description: "UAE-based technology professional specializing in enterprise software, AI, digital transformation, IT infrastructure, and creative technology.",
-        email: `mailto:${sections.contact.email}`,
-        address: { "@type": "PostalAddress", addressCountry: "AE" },
-        homeLocation: { "@type": "Country", name: "United Arab Emirates" },
-        knowsLanguage: sections.education.languages,
-        knowsAbout,
-        alumniOf: sections.education.items.map((item) => ({
-          "@type": "EducationalOrganization",
-          name: item.institution,
-        })),
+        image,
+        jobTitle: v.experience ? (s.experience.items[0]?.title ?? role) : role,
+        description: hero.introduction,
+        email: v.contact ? "mailto:" + s.contact.email : undefined,
+        homeLocation: { "@type": "Place", name: hero.location },
+        knowsLanguage: v.education ? s.education.languages : undefined,
+        knowsAbout: Array.from(new Set([...skills, ...topics])),
+        alumniOf: v.education
+          ? Array.from(new Set(s.education.items.map((i) => i.institution))).map((name) => ({
+              "@type": "EducationalOrganization",
+              name,
+            }))
+          : undefined,
         hasOccupation: {
           "@type": "Occupation",
-          name: "IT & Creative Technology Professional",
-          occupationLocation: { "@type": "Country", name: "United Arab Emirates" },
-          skills: sections.expertise.groups.map((group) => group.title).join(", "),
+          name: role,
+          occupationLocation: { "@type": "City", name: "Dubai" },
+          skills,
         },
       },
-      {
-        "@type": "ItemList",
-        "@id": `${siteUrl}/#selected-work`,
-        name: "Selected Work",
-        numberOfItems: portfolioItems.length,
-        itemListElement: portfolioItems,
-      },
+      ...(work.length
+        ? [
+            {
+              "@type": "ItemList",
+              "@id": siteUrl + "/#selected-work",
+              name: s.portfolio.heading,
+              numberOfItems: work.length,
+              itemListElement: work,
+            },
+          ]
+        : []),
     ],
   };
 }

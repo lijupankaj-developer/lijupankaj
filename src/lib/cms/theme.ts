@@ -9,7 +9,29 @@ type ThemeStyle = CSSProperties & Record<`--${string}`, string>;
 export function normalizeTheme(value: unknown): ThemeSettings {
   const parsed = themeSchema.safeParse(value);
   if (!parsed.success) return defaultTheme;
-  const validFonts = [parsed.data.primaryFont, parsed.data.headingFont, parsed.data.bodyFont].every((font) => getFontOption(font).value === font);
+  // Only switch the complete legacy palette. Keep any custom theme intact.
+  const previous: ThemeSettings = {
+    ...defaultTheme,
+    primaryFont: "Inter",
+    bodyFont: "Inter",
+    headingFont: "Cormorant Garamond",
+    navSize: 13,
+    buttonSize: 13,
+    primaryColor: "#171714",
+    accentColor: "#a5482f",
+    backgroundColor: "#FFFFF0",
+    headingColor: "#171714",
+    bodyColor: "#686158",
+    buttonBackground: "#171714",
+    borderColor: "#cbc5ba",
+    borderRadius: 0,
+    sectionSpacing: 128,
+  };
+  if ((Object.keys(previous) as (keyof ThemeSettings)[]).every((key) => parsed.data[key] === previous[key]))
+    return defaultTheme;
+  const validFonts = [parsed.data.primaryFont, parsed.data.headingFont, parsed.data.bodyFont].every(
+    (font) => getFontOption(font).value === font,
+  );
   return validFonts ? parsed.data : defaultTheme;
 }
 
@@ -40,7 +62,7 @@ export function themeVariables(themeInput: unknown): ThemeStyle {
     "--border": theme.borderColor,
     "--radius": `${theme.borderRadius}px`,
     "--section-space": `${theme.sectionSpacing}px`,
-    "--container": `${theme.containerWidth}px`
+    "--container": `${theme.containerWidth}px`,
   };
 }
 

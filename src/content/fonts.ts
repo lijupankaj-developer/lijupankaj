@@ -3,7 +3,7 @@ export const fontOptions = [
   { value: "Manrope", label: "Manrope", family: "'Manrope', Arial, sans-serif", google: "Manrope:wght@400;500;600;700" },
   { value: "Source Sans 3", label: "Source Sans 3", family: "'Source Sans 3', Arial, sans-serif", google: "Source+Sans+3:wght@400;500;600;700" },
   { value: "IBM Plex Sans", label: "IBM Plex Sans", family: "'IBM Plex Sans', Arial, sans-serif", google: "IBM+Plex+Sans:wght@400;500;600;700" },
-  { value: "DM Sans", label: "DM Sans", family: "'DM Sans', Arial, sans-serif", google: "DM+Sans:wght@400;500;600;700" },
+  { value: "DM Sans", label: "DM Sans", family: "'DM Sans', Arial, sans-serif", google: null },
   { value: "Libre Franklin", label: "Libre Franklin", family: "'Libre Franklin', Arial, sans-serif", google: "Libre+Franklin:wght@400;500;600;700" },
   { value: "Cormorant Garamond", label: "Cormorant Garamond", family: "'Cormorant Garamond', Georgia, serif", google: "Cormorant+Garamond:wght@500;600;700" },
   { value: "DM Serif Display", label: "DM Serif Display", family: "'DM Serif Display', Georgia, serif", google: "DM+Serif+Display" },

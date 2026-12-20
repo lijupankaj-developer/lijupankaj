@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSections } from "@/content/defaults";
+import { careerProfile, defaultSections } from "@/content/defaults";
 import { siteSectionsSchema } from "@/lib/cms/validation";
 // @ts-expect-error -- plain ESM operations script without type declarations
 import { mergeProfile, planCategories, profileContent } from "../scripts/cms-profile-2026-11.mjs";
@@ -28,9 +28,17 @@ describe("November 2026 profile update script", () => {
     expect(parsed.data.navigation.items.filter((item) => item.visible).map((item) => item.id)).toEqual(["about", "expertise", "experience", "work", "skills", "contact"]);
   });
 
-  it("matches the built-in defaults so fallback and CMS show the same copy", () => {
-    expect(defaultSections.hero.introduction).toBe(profileContent.hero.introduction);
-    expect(defaultSections.profile).toEqual(profileContent.profile);
+  it("upgrades November copy without losing custom fields", () => {
+    const old = siteSectionsSchema.parse(mergeProfile(legacyDraft()));
+    delete old.profileVersion;
+    expect(old.hero.introduction).toBe(profileContent.hero.introduction);
+    old.skills.groups[0].items.push("Custom skill");
+    const next = careerProfile(old);
+    expect(next.hero).toEqual(defaultSections.hero);
+    expect(next.profile).toEqual(defaultSections.profile);
+    expect(next.skills).toEqual(old.skills);
+    expect(next.contact.phone).toBe("+971 00 000 0000");
+    expect(careerProfile(next)).toEqual(next);
     expect(JSON.stringify(mergeProfile(legacyDraft()))).not.toMatch(/nebulix/i);
   });
 

@@ -1,14 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { defaultSnapshot } from "@/content/defaults";
-import { buildStructuredData, seoDescription, seoMetadata, seoTitle, serializeJsonLd, siteUrl } from "@/lib/seo";
+import {
+  buildStructuredData,
+  seoDescription,
+  seoMetadata,
+  seoTitle,
+  serializeJsonLd,
+  siteUrl,
+} from "@/lib/seo";
 
 describe("portfolio SEO", () => {
-  it("targets the IT and creative technology position and canonical domain", () => {
-    expect(seoTitle).toBe("Liju Pankaj | IT & Creative Technology Leader | UAE");
-    expect(seoDescription).toContain("enterprise software");
+  it("targets the AI workflow and creative technology position and canonical domain", () => {
+    expect(seoTitle).toBe("Liju Pankaj | Creative Technologist & AI Workflow Specialist, Dubai");
+    expect(seoDescription).toContain("AI tools");
     expect(seoMetadata.alternates?.canonical).toBe("/");
     expect(seoMetadata.robots).toMatchObject({ index: true, follow: true });
     expect(seoMetadata.openGraph).toMatchObject({ url: "/", siteName: "Liju Pankaj" });
+  });
+
+  it("keeps hidden content out of structured data", () => {
+    const snapshot = structuredClone(defaultSnapshot);
+    snapshot.sections.visibility.contact = false;
+    snapshot.sections.visibility.skills = false;
+    snapshot.sections.visibility.innovation = false;
+    const json = serializeJsonLd(buildStructuredData(snapshot));
+    expect(json).not.toMatch(/mailto:|TypeScript|ai-workflows/);
+    expect(serializeJsonLd("</script>")).not.toContain("<");
   });
 
   it("describes the person and visible portfolio without unsupported projects", () => {
@@ -26,7 +43,7 @@ describe("portfolio SEO", () => {
     expect(json).toContain(`${siteUrl}/api/media/63`);
     expect(json).not.toMatch(/Fujifilm|FEAST Brochure|RASASI Presentation|ENBD EDM Generator/i);
     expect(json).not.toContain("<");
-    expect(json).toContain('"jobTitle":"IT & Creative Technology Professional"');
+    expect(json).toContain('"jobTitle":"Senior Graphic Designer / AI Workflow Specialist"');
     expect(json).toContain('"ERP Systems"');
     expect(json).not.toMatch(/worksFor|nebulix|eleven777/i);
   });

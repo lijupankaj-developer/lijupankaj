@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defaultExpertise, defaultSkills } from "@/content/defaults";
+import { careerProfile, defaultExpertise, defaultSkills } from "@/content/defaults";
 
 const cleanText = (max: number) => z.string().max(max).transform((value) => value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim());
 const requiredText = (min: number, max: number) => z.string().min(min).max(max).transform((value) => value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim());
@@ -50,6 +50,7 @@ const internalAppSchema = z.object({
 });
 
 export const siteSectionsSchema = z.object({
+  profileVersion: z.literal(2).optional(),
   visibility: z.object({ profile: z.boolean(), experience: z.boolean(), expertise: z.boolean().default(true), portfolio: z.boolean(), capabilities: z.boolean(), skills: z.boolean().default(true), innovation: z.boolean(), education: z.boolean(), contact: z.boolean() }),
   navigation: z.object({ items: z.array(navigationItemSchema).min(1).max(12), resumeLabel: cleanText(50) }),
   hero: z.object({
@@ -123,7 +124,7 @@ const publicProjectSchema = z.object({
 
 export const publishedSnapshotSchema = z.object({
   schemaVersion: z.literal(1), revision: z.number().int().min(0), publishedAt: z.string().datetime({ offset: true }).nullable(),
-  theme: themeSchema, sections: siteSectionsSchema, projects: z.array(publicProjectSchema).max(200),
+  theme: themeSchema, sections: siteSectionsSchema.transform(careerProfile), projects: z.array(publicProjectSchema).max(200),
   categories: z.array(z.object({
     id: z.number().int().positive(), name: cleanText(100), slug: identifier,
     position: z.number().int().min(0).max(10000)

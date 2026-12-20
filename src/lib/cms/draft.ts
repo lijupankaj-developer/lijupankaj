@@ -1,5 +1,5 @@
 import "server-only";
-import { defaultSections } from "@/content/defaults";
+import { careerProfile, defaultSections } from "@/content/defaults";
 import { normalizeTheme } from "@/lib/cms/theme";
 import { siteSectionsSchema } from "@/lib/cms/validation";
 import type { MediaAsset, PublishedSnapshot, PublicMedia, PublicProject } from "@/types/cms";
@@ -27,7 +27,7 @@ export async function loadCmsDrafts(supabase: SupabaseClient) {
   if (firstError) throw firstError;
   const content = siteSectionsSchema.safeParse(contentResult.data?.draft_content);
   return {
-    sections: content.success ? content.data : defaultSections,
+    sections: content.success ? careerProfile(content.data) : defaultSections,
     theme: normalizeTheme(themeResult.data?.draft_theme),
     categories: categoryResult.data ?? [],
     projects: projectResult.data ?? [],
