@@ -39,6 +39,11 @@ describe("November 2026 profile update script", () => {
     expect(next.skills).toEqual(old.skills);
     expect(next.contact.phone).toBe("+971 00 000 0000");
     expect(careerProfile(next)).toEqual(next);
+    const ids = next.innovation.apps.map((a) => a.id);
+    expect(ids).toEqual(expect.arrayContaining(["vector-guard", "enbd-edm-generator", "design-inspector", "work-proof-pdf", "timeline", "hr", "leave", "agenda-ppt", "speaker-panels"]));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(next.innovation.apps.find((a) => a.id === "estimator")?.url).toBe("https://estimator.eleven777.app/auth.html");
+    expect(siteSectionsSchema.safeParse(next).success).toBe(true);
     expect(JSON.stringify(mergeProfile(legacyDraft()))).not.toMatch(/nebulix/i);
   });
 

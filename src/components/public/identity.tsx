@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { SiteSections } from "@/types/cms";
+import { portraitUrl } from "@/lib/seo";
 import { ScrollProgress } from "./scroll-progress";
 import { ThemeToggle } from "./theme-toggle";
 import { MobileNav } from "./mobile-nav";
@@ -85,7 +86,6 @@ export function Header({ sections, home = false }: { sections: SiteSections; hom
 
 // Portrait set in code (Dec 2026) while the CMS photo cannot be changed; it
 // overrides hero.profileMediaId until the CMS controls the photo again.
-export const portraitUrl = "/liju-pankaj-portrait-2026-12.jpg";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function Portrait({ hero }: { hero: SiteSections["hero"] }) {

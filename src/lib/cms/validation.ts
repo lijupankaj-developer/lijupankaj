@@ -50,7 +50,7 @@ const internalAppSchema = z.object({
 });
 
 export const siteSectionsSchema = z.object({
-  profileVersion: z.literal(2).optional(),
+  profileVersion: z.union([z.literal(2), z.literal(3)]).optional(),
   visibility: z.object({ profile: z.boolean(), experience: z.boolean(), expertise: z.boolean().default(true), portfolio: z.boolean(), capabilities: z.boolean(), skills: z.boolean().default(true), innovation: z.boolean(), education: z.boolean(), contact: z.boolean() }),
   navigation: z.object({ items: z.array(navigationItemSchema).min(1).max(12), resumeLabel: cleanText(50) }),
   hero: z.object({

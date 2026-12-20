@@ -150,9 +150,38 @@ const previousSections: SiteSections = {
 // Upgrade only unchanged November copy. This also lets the editor save the
 // refreshed fields without publishing unrelated drafts or rewriting history.
 export function careerProfile(sections: SiteSections): SiteSections {
-  if (sections.profileVersion === 2) return sections;
+  if (sections.profileVersion === 3) return sections;
+  const next = sections.profileVersion === 2 ? structuredClone(sections) : decemberProfile(sections);
+  next.profileVersion = 3;
+  // December 2026 list of Eleven777 internal apps: add the ones not yet in the
+  // CMS (matched by id, existing entries untouched) and correct the Estimator link.
+  const apps = next.innovation.apps;
+  for (const app of apps) {
+    if (app.id === "estimator" && app.url === "https://estimator.eleven777-preflight-hub.com/") app.url = "https://estimator.eleven777.app/auth.html";
+  }
+  for (const app of internalApps2026) {
+    if (apps.length < 20 && !apps.some((a) => a.id === app.id)) apps.push({ ...app });
+  }
+  return next;
+}
+
+const internalApp = (id: string, name: string, purpose: string, problem: string, technologies: string[], url: string) => ({
+  id, name, purpose, problem, technologies, url, featured: false,
+  contribution: "Designed and built the application for the Eleven777 team, from the interface through deployment."
+});
+const internalApps2026 = [
+  internalApp("enbd-edm-generator", "ENBD EDM Generator", "Automated EDM builder based on approved templates.", "Replaces manual, repetitive emailer assembly with a template-driven build that stays consistent from one send to the next.", ["Template automation", "HTML email", "Web application"], "https://enbd-edm.eleven777.app/"),
+  internalApp("design-inspector", "Design Inspector", "Opens PDF, AI and EPS files like Adobe Illustrator, then verifies colour, colour mode, vector quality and other production details.", "Lets the team inspect artwork in the browser and catch production issues before files are released.", ["PDF, AI & EPS analysis", "Colour validation", "Vector-quality checks"], "https://designinspectorpro.lovable.app"),
+  internalApp("work-proof-pdf", "Work Proof PDF", "Compiles completed work into a single proof PDF.", "Removes the manual effort of assembling proof-of-work documents by hand.", ["PDF generation", "Web application"], "https://work-proof-pdf.eleven777.app"),
+  internalApp("timeline", "Timeline", "Internal tool for planning and tracking project timelines.", "Keeps project schedules in one shared place for the team.", ["Project planning", "Web application"], "https://timeline.eleven777.app/"),
+  internalApp("hr", "HR", "Internal HR application for staff records and administration.", "Moves routine HR administration into one secure internal system.", ["Internal business system", "Role-based access", "Web application"], "https://hr.eleven777.app/"),
+  internalApp("leave", "Leave", "Internal application for staff leave requests and approvals.", "Replaces email-based leave requests with a single tracked workflow.", ["Approval workflow", "Web application"], "https://leave.eleven777.app/"),
+  internalApp("agenda-ppt", "Agenda PPT Automation", "Generates event agenda presentations automatically.", "Cuts the repetitive slide building needed each time an event agenda changes.", ["PowerPoint automation", "Event production", "Web application"], "https://agenda.eleven777.app/"),
+  internalApp("speaker-panels", "Speaker and Panel Automation", "Automates speaker and panel graphics for events.", "Produces large sets of speaker and panel artwork consistently instead of one by one.", ["Design automation", "Event production", "Web application"], "https://panels.eleven777.app/")
+];
+
+function decemberProfile(sections: SiteSections): SiteSections {
   const next = structuredClone(sections);
-  next.profileVersion = 2;
   const replace = <T extends object>(target: T, previous: T, updates: Partial<T>) => {
     for (const key of Object.keys(updates) as (keyof T)[]) {
       if (JSON.stringify(target[key]) === JSON.stringify(previous[key])) target[key] = updates[key]!;

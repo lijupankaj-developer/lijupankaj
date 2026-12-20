@@ -7,7 +7,7 @@ import { pageMetadata, serializeJsonLd, siteUrl } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 const title = "AI Workflows for Graphic Design & Creative Production";
 const description =
-  "Explore Liju Pankaj’s AI design and automation work in Dubai, from Python artwork preflight and image processing to generative AI and project estimates.";
+  "AI tools and internal web apps built by Liju Pankaj in Dubai: artwork preflight, image processing, EDM and presentation automation, CRM, HR and estimating.";
 export const metadata = pageMetadata(title, description, "/ai-workflows");
 
 const examples: Record<string, string> = {
@@ -38,8 +38,15 @@ export default async function Workflows() {
       itemListElement: ordered.map((app, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: app.name,
-        url: siteUrl + "/ai-workflows#" + app.id,
+        item: {
+          "@type": "SoftwareApplication",
+          name: app.name,
+          description: app.purpose,
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web",
+          url: siteUrl + "/ai-workflows#" + app.id,
+          creator: { "@id": siteUrl + "/#person" },
+        },
       })),
     },
   };
@@ -55,8 +62,9 @@ export default async function Workflows() {
         <p className="meta">Creative technology · {sections.hero.location}</p>
         <h1>AI workflows for design teams.</h1>
         <p className="lead">
-          At Eleven777, I work on AI tools and web applications for designers and account teams. These
-          examples describe my role in each project. The applications themselves are private.
+          At Eleven777 in Dubai, I design and build AI tools, automation and internal web applications
+          for designers, account teams and operations. These examples describe my role in each project.
+          The applications themselves are private.
         </p>
         <nav className="index" aria-label="Tools">
           {ordered.map((a) => (

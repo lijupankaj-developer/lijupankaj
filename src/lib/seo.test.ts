@@ -40,10 +40,10 @@ describe("portfolio SEO", () => {
     const json = serializeJsonLd(buildStructuredData(snapshot));
     expect(json).toContain('"@type":"ProfilePage"');
     expect(json).toContain('"@type":"Person"');
-    expect(json).toContain(`${siteUrl}/api/media/63`);
+    expect(json).toContain(`${siteUrl}/liju-pankaj-portrait-2026-12.jpg`);
     expect(json).not.toMatch(/Fujifilm|FEAST Brochure|RASASI Presentation|ENBD EDM Generator/i);
     expect(json).not.toContain("<");
-    expect(json).toContain('"jobTitle":"Senior Graphic Designer / AI Workflow Specialist"');
+    expect(json).toContain('"jobTitle":"Creative Technologist & AI Workflow Specialist"');
     expect(json).toContain('"ERP Systems"');
     expect(json).not.toMatch(/worksFor|nebulix|eleven777/i);
   });

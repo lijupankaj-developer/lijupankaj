@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import type { PublishedSnapshot, PublicProject } from "@/types/cms";
 
+// Homepage portrait file in /public (also used by the Portrait component).
+export const portraitUrl = "/liju-pankaj-portrait-2026-12.jpg";
+
 export const siteUrl = "https://lijupankaj.com";
 export const siteName = "Liju Pankaj";
 export const seoTitle = "Liju Pankaj | Creative Technologist & AI Workflow Specialist, Dubai";
 export const seoDescription =
-  "Dubai-based senior graphic designer and creative technologist building AI tools, web apps and automation for design teams. Open to part-time and full-time roles.";
+  "Liju Pankaj is a creative technologist and AI workflow specialist in Dubai, UAE, building AI tools, web apps and automation for creative teams. Open to new roles.";
 const personId = siteUrl + "/#person";
 const shareImage = "/liju-pankaj-creative-technology.jpg";
 
@@ -71,9 +74,7 @@ export function projectData(project: PublicProject) {
 
 export function buildStructuredData({ sections: s, projects, publishedAt }: PublishedSnapshot) {
   const { visibility: v, hero } = s;
-  const image = hero.profileMediaId
-    ? siteUrl + "/api/media/" + hero.profileMediaId
-    : new URL(hero.profileFallbackUrl, siteUrl).toString();
+  const image = siteUrl + portraitUrl;
   const skills = v.skills ? s.skills.groups.flatMap((g) => g.items) : [];
   const topics = v.expertise ? s.expertise.groups.flatMap((g) => [g.title, ...g.items]) : [];
   const work = v.portfolio
@@ -119,12 +120,13 @@ export function buildStructuredData({ sections: s, projects, publishedAt }: Publ
         familyName: "Pankaj",
         url: siteUrl,
         image,
-        jobTitle: v.experience ? (s.experience.items[0]?.title ?? role) : role,
+        jobTitle: role,
         description: hero.introduction,
         email: v.contact ? "mailto:" + s.contact.email : undefined,
         homeLocation: { "@type": "Place", name: hero.location },
         knowsLanguage: v.education ? s.education.languages : undefined,
-        knowsAbout: Array.from(new Set([...skills, ...topics])),
+        knowsAbout: Array.from(new Set([...s.profile.pillars, ...skills, ...topics])),
+        workLocation: { "@type": "Place", name: "Dubai, United Arab Emirates" },
         alumniOf: v.education
           ? Array.from(new Set(s.education.items.map((i) => i.institution))).map((name) => ({
               "@type": "EducationalOrganization",
