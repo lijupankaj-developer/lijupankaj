@@ -10,7 +10,7 @@ export const seoTitle = "Liju Pankaj | Creative Technologist & AI Workflow Speci
 export const seoDescription =
   "Liju Pankaj is a creative technologist and AI workflow specialist in Dubai, UAE, building AI tools, web apps and automation for creative teams. Open to new roles.";
 const personId = siteUrl + "/#person";
-const shareImage = "/liju-pankaj-creative-technology.jpg";
+const shareImage = "/liju-pankaj-share-2026-12.jpg";
 
 export function pageMetadata(title: string, description: string, path: string, image = shareImage): Metadata {
   const full = path === "/" ? title : title + " | " + siteName;
