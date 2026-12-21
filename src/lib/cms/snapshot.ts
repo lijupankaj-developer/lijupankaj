@@ -1,3 +1,4 @@
+import { withCodeProjects } from "@/content/code-projects";
 import "server-only";
 import { cache } from "react";
 import { defaultSnapshot } from "@/content/defaults";
@@ -15,12 +16,12 @@ export const getPublishedSnapshot = cache(async (): Promise<PublishedSnapshot> =
         const parsed = publishedSnapshotSchema.safeParse(data?.snapshot);
         if (parsed.success) {
           await writeSnapshotFile(parsed.data).catch(() => undefined);
-          return parsed.data;
+          return withCodeProjects(parsed.data);
         }
       }
     } catch {
       // The last atomic published file remains available during CMS outages.
     }
   }
-  return (await readSnapshotFile()) ?? defaultSnapshot;
+  return withCodeProjects((await readSnapshotFile()) ?? defaultSnapshot);
 });

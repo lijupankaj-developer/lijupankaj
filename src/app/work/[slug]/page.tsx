@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Header, Contact, Arrow } from "@/components/public/identity";
 import { getPublishedSnapshot } from "@/lib/cms/snapshot";
+import { projectImageSrc } from "@/content/code-projects";
 import { pageMetadata, projectData, serializeJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function generateMetadata(props: Props) {
     title,
     p.overview,
     `/work/${p.slug}`,
-    cover ? `/api/media/${cover.media.id}` : undefined,
+    cover ? projectImageSrc(cover) : undefined,
   );
 }
 export default async function CaseStudy(props: Props) {
@@ -65,7 +66,7 @@ export default async function CaseStudy(props: Props) {
         {p.images.map((i, index) => (
           <figure key={i.id}>
             <Image
-              src={`/api/media/${i.media.id}`}
+              src={projectImageSrc(i)}
               width={i.media.width ?? 1600}
               height={i.media.height ?? 1000}
               alt={i.alt}

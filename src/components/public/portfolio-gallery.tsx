@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { PublicProject } from "@/types/cms";
+import { projectImageSrc } from "@/content/code-projects";
 
 type Props = { projects: PublicProject[]; categories: Array<{ id: number; name: string; slug: string }> };
 
@@ -31,7 +32,7 @@ export function PortfolioGallery({ projects, categories }: Props) {
               <div className="cover">
                 {cover ? (
                   <Image
-                    src={`/api/media/${cover.media.id}`}
+                    src={projectImageSrc(cover)}
                     width={cover.media.width ?? 1600}
                     height={cover.media.height ?? 1000}
                     sizes="(max-width: 700px) 94vw, (max-width: 1000px) 46vw, 31vw"

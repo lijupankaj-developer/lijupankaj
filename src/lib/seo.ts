@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { PublishedSnapshot, PublicProject } from "@/types/cms";
+import { projectImageSrc } from "@/content/code-projects";
 
 // Homepage portrait file in /public (also used by the Portrait component).
 export const portraitUrl = "/liju-pankaj-portrait-2026-12.jpg";
@@ -68,7 +69,7 @@ export function projectData(project: PublicProject) {
     dateCreated: /^\d{4}$/.test(project.year) ? project.year : undefined,
     genre: project.category?.name ?? "Design",
     contributor: { "@type": "Person", "@id": personId, name: siteName, url: siteUrl },
-    image: cover ? siteUrl + "/api/media/" + cover.media.id : undefined,
+    image: cover ? siteUrl + projectImageSrc(cover) : undefined,
   };
 }
 

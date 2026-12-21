@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedSnapshot } from "@/lib/cms/snapshot";
 import { siteUrl } from "@/lib/seo";
+import { projectImageSrc } from "@/content/code-projects";
 
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -11,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const p of projects) {
       pages.push({
         url: siteUrl + "/work/" + p.slug,
-        images: p.images.map((i) => siteUrl + "/api/media/" + i.media.id),
+        images: p.images.map((i) => siteUrl + projectImageSrc(i)),
       });
     }
   return pages;

@@ -85,6 +85,8 @@ export type PublicMedia = {
 
 export type PublicProjectImage = {
   id: number;
+  /** Static file for projects kept in code; CMS images use media.id instead. */
+  src?: string;
   media: PublicMedia;
   alt: string;
   caption: string;
